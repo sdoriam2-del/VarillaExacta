@@ -1,0 +1,85 @@
+=====================================================================
+ MANUAL DE OPERACIÓN - VarillaExacta
+ Cartilla de acero con traslapos
+=====================================================================
+
+1. INSTALACIÓN
+  No se instala nada. Copie la carpeta completa (VarillaExacta.exe y la
+  carpeta datos_ejemplo) a cualquier computador con Windows y haga doble
+  clic en VarillaExacta.exe. La primera vez puede tardar unos segundos
+  en abrir. Si Windows muestra "Windows protegió su PC", pulse
+  "Más información" y luego "Ejecutar de todas formas".
+
+2. FORMATO DE LOS DATOS
+  Archivos CSV separados por punto y coma (;), como los guarda Excel en
+  español ("CSV (delimitado por comas)"). La primera fila es el
+  encabezado con estos nombres exactos:
+
+  barras.csv
+    elemento;marca;diametro;cantidad;longitud_recta_mm;ganchos
+    V-101;A;5;4;5000;2
+      - diametro: solo el número de la barra (3, 4, 5...). No "#5".
+      - cantidad: entero de 1 o más.
+      - longitud_recta_mm: entero positivo en milímetros.
+      - ganchos: 0, 1 o 2.
+
+  diametros.csv
+    diametro;masa_g_m;gancho_mm;traslapo_mm
+    5;1552;250;800
+      - masa_g_m: gramos por metro (1,552 kg/m se escribe 1552).
+      - gancho_mm y traslapo_mm: enteros en milímetros.
+
+  parametros.csv
+    parametro;valor
+    longitud_comercial_mm;12000
+    desperdicio_pct;3
+      - desperdicio_pct: porcentaje (3 significa 3 %).
+
+3. USO PASO A PASO
+  1) Pulse "Cargar barras.csv", "Cargar diametros.csv" y "Cargar
+     parametros.csv" y elija cada archivo. O pulse "Cargar datos de
+     ejemplo". Cada archivo se ve en la pestaña "Vista previa".
+  2) Pulse "Validar": revisa los datos sin calcular.
+  3) Pulse "Calcular": muestra la cartilla, el resumen por diámetro y
+     por elemento y el pedido con desperdicio.
+  4) Pulse "Exportar" y elija una carpeta. Se guardan:
+       cartilla_calculada.csv, resumen_por_diametro.csv,
+       resumen_por_elemento.csv y errores_y_pendientes.csv
+
+4. SIGNIFICADO DE LOS MENSAJES
+  "Falta cargar: ..."                 No ha cargado ese archivo.
+  "Al archivo ... le faltan las columnas: ..."
+                                      El encabezado no tiene esos nombres.
+                                      Si dice "separado por punto y coma",
+                                      el archivo usa comas.
+  "No se pudo abrir ..."              El archivo está abierto en Excel o
+                                      dañado. Ciérrelo e intente otra vez.
+  "Cantidad '...' debe ser un entero de 1 o más"
+                                      Cantidad 0, negativa, vacía o con
+                                      decimales. La fila no se calcula.
+  "Longitud recta '...' debe ser un entero positivo en mm"
+                                      Longitud vacía, cero, negativa o con
+                                      decimales.
+  "Ganchos '...' debe ser 0, 1 o 2"   Más de dos ganchos o un texto.
+  "Diámetro '...' no válido"          Escribió "#5", "N5" o un texto.
+                                      Use solo el número.
+  "La marca X está repetida en el elemento Y"
+                                      Dos filas con la misma marca en el
+                                      mismo elemento. Se calcula la primera.
+  "... no está en la tabla de diámetros. Queda pendiente, sin peso."
+                                      Agregue ese diámetro a diametros.csv.
+  "El diámetro N.º ... está repetido" Dos filas iguales en diametros.csv.
+  "El traslapo no puede ser igual o mayor que la longitud comercial"
+                                      Revise diametros.csv.
+  "Falta el parámetro ..."            Falta esa fila en parametros.csv.
+  "El desperdicio ... debe ser un porcentaje entre 0 y 100"
+  "No se puede calcular: corrija primero la tabla de diámetros o los
+   parámetros."                       Con la tabla de referencia mala no
+                                      se calcula nada.
+  "No se pudo guardar: cierre los archivos de resultados..."
+                                      Los CSV de resultados están abiertos
+                                      en Excel.
+
+5. LO QUE EL PROGRAMA NO HACE
+  No calcula ganchos ni traslapos según la NSR-10 (los toma de la tabla),
+  no hace plan de corte y no verifica cuantías.
