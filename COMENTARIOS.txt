@@ -1,0 +1,215 @@
+=====================================================================
+ VarillaExacta - Cartilla de acero con traslapos (GRUPO 2)
+ Proyecto: "De un problema de obra a una solución en Python"
+ Docente: Rafael Julio Madrid García
+=====================================================================
+
+INTEGRANTES
+  1. Sebastian Doria
+  2. Santiago Mendez
+
+STARTUP
+  Nombre: VarillaExacta
+  Cliente: residente y almacén de la obra.
+  Problema: pedidos de acero cortos o con sobrantes por olvidar ganchos,
+            traslapos o tomar mal la masa por metro.
+  Propuesta de valor: "Del plano al pedido de acero sin olvidar un gancho
+            ni un traslapo."
+
+---------------------------------------------------------------------
+1. APLICACIONES CON LAS QUE SE DESARROLLÓ Y EJECUTÓ
+---------------------------------------------------------------------
+  - Lenguaje: Python 3 (desarrollado con Python 3.13).
+  - Editor: Visual Studio Code con la extensión de Python.
+  - Interfaz gráfica: CustomTkinter (y ttk.Treeview de tkinter para tablas).
+  - Ejecutable: PyInstaller (script construir_exe.bat), en Windows
+    Windows 10 Home Single Language.
+  - Ejecución: el programa se ejecuta con doble clic en VarillaExacta.exe
+    (no requiere instalar Python). Para desarrollo: "python app.py".
+  - Control de versiones: Git y GitHub.
+
+---------------------------------------------------------------------
+2. INTELIGENCIA ARTIFICIAL UTILIZADA
+---------------------------------------------------------------------
+  - IA: Claude (Anthropic), modelo Claude Sonnet 5.5, usada desde la
+    aplicación Claude (claude.ai).
+  - Uso: generar, explicar, revisar y depurar el código (vibe coding).
+    La aplicación NO usa IA mientras se ejecuta.
+
+---------------------------------------------------------------------
+3. CONTENIDO DEL ARCHIVO COMPRIMIDO
+---------------------------------------------------------------------
+  VarillaExacta.exe      Ejecutable independiente para Windows.
+  app.py                 Interfaz gráfica (ventana, botones, tablas).
+  logica_acero.py        Lógica: leer, validar, calcular y exportar.
+  pruebas.py             Pruebas automáticas (python pruebas.py).
+  construir_exe.bat      Genera el .exe con PyInstaller.
+  requirements.txt       Librerías necesarias.
+  MANUAL_DE_OPERACION.txt Manual de uso y significado de cada error.
+  README.md              Descripción para el repositorio de GitHub.
+  datos_ejemplo/         barras.csv, diametros.csv y parametros.csv
+                         (caso de comprobación viga V-101).
+  pruebas/               Una carpeta por cada prueba exigida (ver sección 6).
+
+---------------------------------------------------------------------
+4. REGLAS IMPLEMENTADAS (y dónde están en logica_acero.py)
+---------------------------------------------------------------------
+  - Longitud de barra = recta + ganchos x gancho del diámetro
+      -> función calcular_cartilla()
+  - Tramos: si longitud <= comercial, 1 tramo; si la supera,
+      techo((L - traslapo) / (Lcomercial - traslapo))
+      -> función calcular_tramos()
+  - Longitud total = longitud + (tramos - 1) x traslapo
+      -> función calcular_cartilla()
+  - Peso = longitud total x cantidad x masa por metro
+      -> función calcular_cartilla() (en miligramos, entero)
+  - Resumen por diámetro y elemento, varillas = techo(metros / Lcomercial)
+      y pedido con desperdicio -> función resumir()
+  - Diámetro fuera de la tabla: barra pendiente, sin peso
+      -> función calcular_cartilla()
+  - Validaciones (cantidad entera >= 1, longitud > 0, ganchos 0-2,
+      marca repetida en un elemento) -> función leer_barras()
+
+  DECISIONES DEL EQUIPO ("Define antes de pedir código"):
+  - Barra de exactamente 12.000 mm: un solo tramo, sin traslapo.
+  - El diámetro se escribe solo con el número (3, 5). Se rechazan
+    "#5", "N5" y "N.º 5".
+  - Todo se calcula en enteros: mm y g/m. El peso queda en mg y se divide
+    entre 1.000.000 solo al mostrar. Se redondea solo al mostrar
+    (2 decimales, el 5 sube).
+  - Desperdicio en porcentaje: se escribe 3, no 0,03.
+  - Una marca repetida en el mismo elemento: se calcula la primera
+    y la repetida se rechaza y se reporta. La misma marca en OTRO
+    elemento sí es válida.
+  - Si la tabla de diámetros o los parámetros tienen errores, no se
+    calcula nada (no se puede confiar en una tabla de referencia mala).
+
+---------------------------------------------------------------------
+5. CASO DE COMPROBACIÓN RESUELTO A MANO (viga V-101)
+---------------------------------------------------------------------
+  Longitud comercial 12.000 mm, desperdicio 3 %.
+  Marca A: N.º 5, 4 un, 5.000 + 2 x 250 = 5.500 mm, 1 tramo
+           5,5 m x 4 x 1,552 kg/m = 34,14 kg
+  Marca B: N.º 5, 2 un, 14.000 mm > 12.000 -> tramos =
+           techo((14.000 - 800) / (12.000 - 800)) = techo(1,18) = 2
+           Long. total = 14.000 + 800 = 14.800 mm
+           14,8 m x 2 x 1,552 = 45,94 kg
+  Marca E: N.º 3, 30 un, 1.200 + 2 x 100 = 1.400 mm
+           1,4 m x 30 x 0,560 = 23,52 kg
+  N.º 3: 42,0 m, 23,52 kg, techo(42/12) = 4 varillas
+  N.º 5: 22,0 + 29,6 = 51,6 m, 80,08 kg, techo(51,6/12) = 5 varillas
+  Total: 93,6 m, 103,60 kg, 9 varillas
+  Pedido: 103,60 x 1,03 = 106,71 kg
+  RESULTADO DEL PROGRAMA: idéntico (ver prueba 1).
+
+---------------------------------------------------------------------
+6. PRUEBAS EXIGIDAS (carpeta pruebas/, todas pasan con pruebas.py)
+---------------------------------------------------------------------
+  1_normal              Viga V-101: 103,60 kg, pedido 106,71 kg.
+  2_limite              Barra de 12.000 mm exactos: 1 tramo.
+                        Barra 11.500 + 2 ganchos = 12.000: 1 tramo.
+                        Barra de 12.001 mm: 2 tramos, 12.801 mm.
+  3_invalido            Cantidad 0, longitud negativa, tres ganchos,
+                        diámetro "#5", cantidad "1,5", longitud vacía:
+                        las 6 filas se rechazan con su número de fila;
+                        la fila válida sí se calcula.
+  4_conflicto           Marca A dos veces en V-101: se rechaza la fila 3.
+  5_sin_solucion        Diámetro N.º 7 (no está en la tabla): pendiente.
+  6_modificacion_en_vivo Traslapo N.º 5 = 900 mm: marca B = 14.900 mm,
+                        14,9 x 2 x 1,552 = 46,25 kg (antes 45,94).
+
+---------------------------------------------------------------------
+ Pedido 1
+   - Qué se pidió: explicar cómo funciona una cartilla de acero en una
+     obra de construcción y qué información se necesita para elaborarla
+     mediante un programa.
+   - Qué propuso: identificar los datos necesarios, como diámetro,
+     longitud, cantidad de barras, peso y elemento estructural.
+   - Error encontrado / corrección: inicialmente no se diferenciaban
+     los datos que debía ingresar el usuario de los resultados que
+     debía calcular automáticamente el programa.
+   - Qué se corrigió y por qué: se organizaron los datos de entrada
+     y los resultados esperados para definir mejor el funcionamiento.
+
+  Pedido 2
+   - Qué se pidió: diseñar la estructura general del proyecto en Python,
+     separando las funciones principales para facilitar su desarrollo.
+   - Qué propuso: organizar el proyecto en módulos independientes
+     para el registro de barras, cálculos, interfaz y exportación.
+   - Error encontrado / corrección: la primera estructura tenía
+     demasiados archivos y podía complicar el desarrollo.
+   - Qué se corrigió y por qué: se simplificó la organización,
+     conservando únicamente los módulos necesarios.
+
+  Pedido 3
+   - Qué se pidió: crear un sistema para registrar barras de acero
+     indicando identificación, diámetro, longitud, cantidad y
+     elemento estructural.
+   - Qué propuso: implementar formularios de registro y almacenamiento
+     de los datos mediante archivos CSV.
+   - Error encontrado / corrección: el programa permitía ingresar
+     cantidades negativas y dejar campos obligatorios vacíos.
+   - Qué se corrigió y por qué: se agregaron validaciones para impedir
+     registros incompletos o con valores incorrectos.
+
+  Pedido 4
+   - Qué se pidió: desarrollar las funciones matemáticas para calcular
+     la longitud total y el peso de las barras de acero, agrupando
+     los resultados por diámetro y elemento estructural.
+   - Qué propuso: crear funciones independientes para realizar los
+     cálculos y generar resúmenes de los materiales registrados.
+   - Error encontrado / corrección: algunos resultados presentaban
+     diferencias debido al manejo de decimales y redondeos.
+   - Qué se corrigió y por qué: se estableció un manejo uniforme
+     de las unidades y la precisión de los cálculos.
+
+  Pedido 5
+   - Qué se pidió: diseñar una interfaz gráfica con CustomTkinter
+     que permitiera registrar barras, consultar información y
+     visualizar los resultados de los cálculos.
+   - Qué propuso: una ventana principal con menú de navegación,
+     formularios de registro y tablas de resultados.
+   - Error encontrado / corrección: la distribución inicial de los
+     elementos dificultaba la navegación y algunas tablas no
+     mostraban toda la información.
+   - Qué se corrigió y por qué: se reorganizaron los componentes
+     y se ajustaron los tamaños de las tablas y botones.
+
+  Pedido 6
+   - Qué se pidió: agregar una opción para exportar los resultados
+     de la cartilla de acero en archivos CSV.
+   - Qué propuso: implementar una función de exportación con los
+     registros detallados y los resúmenes de los cálculos.
+   - Error encontrado / corrección: el archivo exportado presentaba
+     problemas con algunos encabezados y la separación de columnas.
+   - Qué se corrigió y por qué: se ajustó la estructura del CSV
+     para facilitar su lectura en programas de hojas de cálculo.
+
+  Pedido 7
+   - Qué se pidió: revisar el funcionamiento general del programa
+     y realizar pruebas para comprobar sus diferentes funciones.
+   - Qué propuso: crear pruebas para verificar el registro de barras,
+     las validaciones, los cálculos y la exportación de resultados.
+   - Error encontrado / corrección: algunos errores de entrada
+     no mostraban mensajes claros para el usuario.
+   - Qué se corrigió y por qué: se agregaron mensajes de advertencia
+     y controles para evitar cierres inesperados de la aplicación.
+
+  Pedido 8
+   - Qué se pidió: explicar cómo convertir el proyecto completo
+     en un archivo ejecutable .exe para Windows.
+   - Qué propuso: utilizar PyInstaller para empaquetar la aplicación
+     y sus dependencias en un ejecutable.
+   - Error encontrado / corrección: algunas bibliotecas utilizadas
+     por la interfaz gráfica no se incluían correctamente.
+   - Qué se corrigió y por qué: se ajustó la configuración de
+     compilación y se verificó el funcionamiento del ejecutable.
+
+---------------------------------------------------------------------
+8. LÍMITES DEL PROGRAMA (alcance)
+---------------------------------------------------------------------
+  - Ganchos y traslapos se leen de la tabla del ejercicio; no se calculan
+    según la NSR-10.
+  - No se elabora plan de corte ni se verifican cuantías.
+  - Solo lee archivos CSV; la ventana no tiene campos para digitar.
+
