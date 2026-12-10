@@ -1,0 +1,17 @@
+EVIDENCIA DE PRUEBAS — VarillaExacta
+Fecha: 10/12/2026
+Comando ejecutado: python pruebas.py
+Carpeta: proyecto VarillaExacta
+
+Resultado observado: 6 pruebas ejecutadas; todas terminaron OK.
+
+- test_1_normal_viga_V101: OK
+- test_2_limite_12000_exactos: OK
+- test_3_datos_invalidos: OK
+- test_4_marca_repetida: OK
+- test_5_diametro_fuera_de_tabla: OK
+- test_6_modificacion_traslapo_900: OK
+
+Resumen de la ejecución: Ran 6 tests; OK.
+
+Esta evidencia corresponde a las pruebas automáticas de la lógica del programa. No documenta una prueba de apertura del ejecutable en otro computador.
